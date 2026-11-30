@@ -21,6 +21,7 @@ list(APPEND tests
   write-read
   write-read-snapshot
   write-read-sync
+  write-sync
   property-get
 )
 
