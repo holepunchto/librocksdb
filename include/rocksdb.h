@@ -251,6 +251,7 @@ typedef enum {
   rocksdb_default_bottommost_level_compaction = 0,
   rocksdb_skip_bottommost_level_compaction = 1,
   rocksdb_force_bottommost_level_compaction = 2,
+  rocksdb_force_optimized_bottommost_level_compaction = 3,
 } rocksdb_bottommost_level_compaction_t;
 
 /** @version 0 */
@@ -281,7 +282,7 @@ struct rocksdb_filter_policy_s {
   };
 };
 
-/** @version 6 */
+/** @version 7 */
 struct rocksdb_column_family_options_s {
   int version;
 
@@ -344,6 +345,15 @@ struct rocksdb_column_family_options_s {
 
   /** @since 6 */
   uint64_t write_buffer_size;
+
+  /**
+   * Files older than this are rewritten to the level they are already in,
+   * which is the only compaction that rewrites the bottommost level. Zero
+   * disables it.
+   *
+   * @since 7
+   */
+  uint64_t periodic_compaction_seconds;
 };
 
 /** @version 1 */
