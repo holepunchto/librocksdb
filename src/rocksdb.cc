@@ -228,7 +228,8 @@ static const rocksdb_read_options_t rocksdb__default_read_options = {
 };
 
 static const rocksdb_write_options_t rocksdb__default_write_options = {
-  .version = 0,
+  .version = 1,
+  .sync = false,
 };
 
 static const rocksdb_flush_options_t rocksdb__default_flush_options = {
@@ -444,6 +445,8 @@ template <>
 inline size_t
 rocksdb__options_size<rocksdb_write_options_t>(int version) {
   switch (version) {
+  case 0:
+    return offsetof(rocksdb_write_options_t, sync);
   default:
     return sizeof(rocksdb_write_options_t);
   }
@@ -2426,6 +2429,10 @@ rocksdb__on_write(uv_work_t *handle) {
     }
 
     WriteOptions options;
+
+    options.sync = rocksdb__option<&rocksdb_write_options_t::sync, bool>(
+      &req->options, 1
+    );
 
     auto status = db->Write(options, &batch);
 

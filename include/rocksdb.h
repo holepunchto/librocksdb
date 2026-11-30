@@ -370,9 +370,17 @@ struct rocksdb_read_options_s {
   bool fill_cache;
 };
 
-/** @version 0 */
+/** @version 1 */
 struct rocksdb_write_options_s {
   int version;
+
+  /**
+   * Return from the write only once it has been flushed from the operating
+   * system buffers to the write-ahead log on disk.
+   *
+   * @since 1
+   */
+  bool sync;
 };
 
 /** @version 0 */
