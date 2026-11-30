@@ -16,6 +16,7 @@ list(APPEND tests
   open-close-immediately
   open-close-sync
   open-locked
+  periodic-compaction
   read-only-wal-filter
   write-flush
   write-read
