@@ -79,4 +79,46 @@ main() {
 
   fclose(log);
   assert(found);
+
+  // A caller on the previous version does not have the field, so the option
+  // must fall back to its default rather than reading past the struct.
+  rocksdb_column_family_options_t old_options;
+  rocksdb_column_family_options_init(&old_options, 6);
+
+  rocksdb_column_family_descriptor_t old_descriptor = rocksdb_column_family_descriptor("default", &old_options);
+
+  rocksdb_t old_db;
+  rocksdb_column_family_t *old_family;
+
+  rocksdb_open_t old_open;
+  e = rocksdb_open(loop, &old_db, &old_open, "test/fixtures/periodic-compaction-v6.db", &options, &old_descriptor, &old_family, 1, NULL, NULL);
+  assert(e == 0);
+  assert(old_open.error == NULL);
+  rocksdb_open_cleanup(&old_open);
+
+  e = rocksdb_column_family_destroy(&old_db, old_family);
+  assert(e == 0);
+
+  rocksdb_close_t old_close;
+  e = rocksdb_close(&old_db, &old_close, NULL, NULL);
+  assert(e == 0);
+  assert(old_close.error == NULL);
+  rocksdb_close_cleanup(&old_close);
+
+  e = uv_run(loop, UV_RUN_DEFAULT);
+  assert(e == 0);
+
+  log = fopen("test/fixtures/periodic-compaction-v6.db/LOG", "r");
+  assert(log != NULL);
+
+  found = false;
+
+  while (fgets(line, sizeof(line), log)) {
+    if (strstr(line, "Options.periodic_compaction_seconds:") == NULL) continue;
+    assert(strstr(line, " 0") != NULL);
+    found = true;
+  }
+
+  fclose(log);
+  assert(found);
 }

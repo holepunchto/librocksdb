@@ -138,6 +138,8 @@ rocksdb__from(rocksdb_bottommost_level_compaction_t policy) {
     return BottommostLevelCompaction::kSkip;
   case rocksdb_force_bottommost_level_compaction:
     return BottommostLevelCompaction::kForce;
+  case rocksdb_force_optimized_bottommost_level_compaction:
+    return BottommostLevelCompaction::kForceOptimized;
   }
 }
 

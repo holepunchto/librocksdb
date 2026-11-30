@@ -251,6 +251,7 @@ typedef enum {
   rocksdb_default_bottommost_level_compaction = 0,
   rocksdb_skip_bottommost_level_compaction = 1,
   rocksdb_force_bottommost_level_compaction = 2,
+  rocksdb_force_optimized_bottommost_level_compaction = 3,
 } rocksdb_bottommost_level_compaction_t;
 
 /** @version 0 */
