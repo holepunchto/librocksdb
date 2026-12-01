@@ -1,10 +1,10 @@
-cmake_minimum_required(VERSION 3.31)
+cmake_minimum_required(VERSION 4.0)
 
 find_package(cmake-fetch REQUIRED PATHS node_modules/cmake-fetch)
+find_package(cmake-prelude REQUIRED PATHS node_modules/cmake-prelude)
+find_package(cmake-test REQUIRED PATHS node_modules/cmake-test)
 
-project(rocksdb C CXX)
-
-set(CMAKE_POSITION_INDEPENDENT_CODE ON)
+project(rocksdb LANGUAGES C CXX VERSION 0.0.0)
 
 set(PORTABLE ON CACHE BOOL "Make a portable RocksDB build" FORCE)
 
@@ -40,40 +40,38 @@ set_source_files_properties(
   HEADER_FILE_ONLY ON
 )
 
-add_library(rocksdb OBJECT)
-
-set_target_properties(
+add_library_targets(
   rocksdb
-  PROPERTIES
-  C_STANDARD 99
-  CXX_STANDARD 20
-  POSITION_INDEPENDENT_CODE ON
-)
-
-target_sources(
-  rocksdb
-  INTERFACE
+  HEADERS
     include/rocksdb.h
-  PRIVATE
+  FEATURES
+    c_std_99
+  SOURCES
     src/fs.h
     src/lock/apple.h
     src/lock/linux.h
     src/lock/win32.h
     src/rocksdb.cc
+  LINK
+    EMBED
+      rocksdb_facebook
+    STATIC INTERFACE
+      uv_a
+    SHARED
+      uv
+  EXPORT OFF
 )
 
 target_include_directories(
-  rocksdb
+  rocksdb_headers
   INTERFACE
-    include
-  PUBLIC
     $<TARGET_PROPERTY:uv,INTERFACE_INCLUDE_DIRECTORIES>
 )
 
-target_link_libraries(
+target_compile_features(
   rocksdb
   PRIVATE
-    rocksdb_facebook
+    cxx_std_20
 )
 
 target_compile_definitions(
@@ -97,54 +95,4 @@ else()
   )
 endif()
 
-add_library(rocksdb_shared SHARED)
-
-set_target_properties(
-  rocksdb_shared
-  PROPERTIES
-  OUTPUT_NAME rocksdb
-  WINDOWS_EXPORT_ALL_SYMBOLS ON
-)
-
-target_link_libraries(
-  rocksdb_shared
-  PUBLIC
-    uv
-    rocksdb
-  PRIVATE
-    rocksdb_facebook
-)
-
-add_library(rocksdb_static STATIC)
-
-set_target_properties(
-  rocksdb_static
-  PROPERTIES
-  OUTPUT_NAME rocksdb
-  PREFIX lib
-)
-
-target_link_libraries(
-  rocksdb_static
-  PUBLIC
-    uv_a
-    rocksdb
-  PRIVATE
-    rocksdb_facebook
-)
-
-install(TARGETS rocksdb_shared rocksdb_static)
-
-install(FILES include/rocksdb.h DESTINATION include)
-
-if(PROJECT_IS_TOP_LEVEL)
-  set(BENCH OFF CACHE BOOL "Build the benchmarks")
-
-  enable_testing()
-
-  if(BENCH)
-    add_subdirectory(bench)
-  endif()
-
-  add_subdirectory(test)
-endif()
+add_test_subdirectory(test)

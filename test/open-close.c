@@ -2,7 +2,7 @@
 #include <stdbool.h>
 #include <uv.h>
 
-#include "../include/rocksdb.h"
+#include <rocksdb.h>
 
 static rocksdb_t db;
 static rocksdb_column_family_t *family;

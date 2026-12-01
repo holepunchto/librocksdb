@@ -1,50 +1,36 @@
-list(APPEND tests
-  approximate-size
-  blob-direct-write
-  block-cache
-  column-family-property-get
-  column-family-write-buffer-size
-  compact
-  compact-range
-  compact-range-blobs
-  create-folders-recursively
-  current-wal-file
-  delete-range
-  delete-range-and-end
-  iterate-prefix
-  iterate-sync
-  open-close
-  open-close-immediately
-  open-close-sync
-  open-locked
-  periodic-compaction
-  read-only-wal-filter
-  write-flush
-  write-read
-  write-read-snapshot
-  write-read-sync
-  write-sync
-  property-get
+add_test_executables(
+  approximate-size.c
+  blob-direct-write.c
+  block-cache.c
+  column-family-property-get.c
+  column-family-write-buffer-size.c
+  compact.c
+  compact-range.c
+  compact-range-blobs.c
+  create-folders-recursively.c
+  current-wal-file.c
+  delete-range.c
+  delete-range-and-end.c
+  iterate-prefix.c
+  iterate-sync.c
+  open-close.c
+  open-close-immediately.c
+  open-close-sync.c
+  open-locked.c
+  periodic-compaction.c
+  property-get.c
+  read-only-wal-filter.c
+  write-flush.c
+  write-read.c
+  write-read-snapshot.c
+  write-read-sync.c
+  write-sync.c
+  LINK
+    rocksdb::<TYPE>
 )
 
-foreach(test IN LISTS tests)
-  add_executable(${test} ${test}.c)
+set(BENCH OFF CACHE BOOL "Build the benchmarks")
 
-  target_link_libraries(
-    ${test}
-    PRIVATE
-      rocksdb_static
-  )
-
-  add_test(
-    NAME ${test}
-    COMMAND ${test}
-    WORKING_DIRECTORY ${PROJECT_SOURCE_DIR}
-  )
-
-  set_tests_properties(
-    ${test}
-    PROPERTIES
-    TIMEOUT 30
-  )
-endforeach()
+if(BENCH)
+  add_subdirectory(bench)
+endif()

@@ -3,7 +3,7 @@
 #include <string.h>
 #include <uv.h>
 
-#include "../include/rocksdb.h"
+#include <rocksdb.h>
 
 static uv_loop_t *loop;
 static rocksdb_column_family_t *family;
