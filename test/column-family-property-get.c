@@ -30,7 +30,7 @@ main() {
   rocksdb_column_family_t *families[2];
 
   rocksdb_options_t options;
-  rocksdb_options_init(&options, 8);
+  rocksdb_options_init(&options);
   options.create_if_missing = true;
   options.create_missing_column_families = true;
 
@@ -68,7 +68,7 @@ main() {
 
   // Only a flushed memtable shows up in the file size properties.
   rocksdb_flush_t flush;
-  e = rocksdb_flush(&db, &flush, families[1], NULL, NULL);
+  e = rocksdb_flush(&db, &flush, families[1], NULL);
   assert(e == 0);
   assert(flush.error == NULL);
   rocksdb_flush_cleanup(&flush);

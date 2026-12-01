@@ -42,7 +42,7 @@ on_write(rocksdb_write_batch_t *req, int status) {
   assert(status == 0);
 
   static rocksdb_flush_t flush;
-  e = rocksdb_flush(&db, &flush, family, NULL, on_flush);
+  e = rocksdb_flush(&db, &flush, family, on_flush);
   assert(e == 0);
 
   rocksdb_write_cleanup(req);
@@ -75,9 +75,9 @@ main() {
 
   loop = uv_default_loop();
 
-  rocksdb_options_t options = {
-    .create_if_missing = true,
-  };
+  rocksdb_options_t options;
+  rocksdb_options_init(&options);
+  options.create_if_missing = true;
 
   rocksdb_column_family_descriptor_t descriptor = rocksdb_column_family_descriptor("default", NULL);
 

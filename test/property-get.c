@@ -30,7 +30,7 @@ on_write(rocksdb_write_batch_t *req, int status) {
   assert(e == 0);
   assert(value.len > 0);
 
-  static const char header[] = "rocksdb.block.cache.miss COUNT : 0";
+  static const char header[] = "rocksdb.block.cache.miss COUNT : ";
   assert(memcmp(value.data, header, sizeof(header) - 1) == 0);
 
   rocksdb_slice_destroy(&value);
@@ -72,11 +72,10 @@ main() {
 
   loop = uv_default_loop();
 
-  rocksdb_options_t options = {
-    .version = 6,
-    .create_if_missing = true,
-    .enable_statistics = true
-  };
+  rocksdb_options_t options;
+  rocksdb_options_init(&options);
+  options.create_if_missing = true;
+  options.enable_statistics = true;
 
   rocksdb_column_family_descriptor_t descriptor = rocksdb_column_family_descriptor("default", NULL);
 

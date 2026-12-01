@@ -89,11 +89,11 @@ main() {
 
   loop = uv_default_loop();
 
-  rocksdb_options_t options = {
-    .create_if_missing = true,
-  };
+  rocksdb_options_t options;
+  rocksdb_options_init(&options);
+  options.create_if_missing = true;
 
-  rocksdb_column_family_options_init(&family_options, 6);
+  rocksdb_column_family_options_init(&family_options);
 
   family_options.write_buffer_size = 1 * 1024 * 1024; // one mega-byte
 

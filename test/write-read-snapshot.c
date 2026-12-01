@@ -79,10 +79,9 @@ on_second_write(rocksdb_write_batch_t *req, int status) {
   read.key = rocksdb_slice_init("hello", 5);
   read.value = rocksdb_slice_empty();
 
-  rocksdb_read_options_t options = {
-    .version = 0,
-    .snapshot = &snapshot,
-  };
+  rocksdb_read_options_t options;
+  rocksdb_read_options_init(&options);
+  options.snapshot = &snapshot;
 
   static rocksdb_read_batch_t batch;
   e = rocksdb_read(&db, &batch, &read, 1, &options, on_first_read);
@@ -142,9 +141,9 @@ main() {
 
   loop = uv_default_loop();
 
-  rocksdb_options_t options = {
-    .create_if_missing = true,
-  };
+  rocksdb_options_t options;
+  rocksdb_options_init(&options);
+  options.create_if_missing = true;
 
   rocksdb_column_family_descriptor_t descriptor = rocksdb_column_family_descriptor("default", NULL);
 

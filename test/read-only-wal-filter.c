@@ -57,7 +57,7 @@ main() {
     rocksdb_column_family_t *family;
 
     rocksdb_options_t options;
-    rocksdb_options_init(&options, 8);
+    rocksdb_options_init(&options);
     options.create_if_missing = true;
     options.avoid_flush_during_shutdown = true;
 
@@ -109,7 +109,7 @@ main() {
     };
 
     rocksdb_options_t options;
-    rocksdb_options_init(&options, 8);
+    rocksdb_options_init(&options);
     options.read_only = true;
     options.wal_filter_prefixes = prefixes;
     options.wal_filter_prefixes_len = 1;
@@ -171,7 +171,7 @@ main() {
     };
 
     rocksdb_options_t options;
-    rocksdb_options_init(&options, 8);
+    rocksdb_options_init(&options);
     options.read_only = false;
     options.wal_filter_prefixes = prefixes;
     options.wal_filter_prefixes_len = 1;

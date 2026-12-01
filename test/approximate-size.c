@@ -51,10 +51,10 @@ on_write(rocksdb_write_batch_t *req, int status) {
   rocksdb_slice_t start = rocksdb_slice_init("b", 2);
   rocksdb_slice_t end = rocksdb_slice_init("e", 2);
 
-  rocksdb_approximate_size_options_t options = {
-    .include_memtables = true,
-    .include_files = true,
-  };
+  rocksdb_approximate_size_options_t options;
+  rocksdb_approximate_size_options_init(&options);
+  options.include_memtables = true;
+  options.include_files = true;
 
   e = rocksdb_approximate_size(&db, &approximate_size, family, start, end, &options, on_approximate_size);
   assert(e == 0);
@@ -98,9 +98,9 @@ main() {
 
   loop = uv_default_loop();
 
-  rocksdb_options_t options = {
-    .create_if_missing = true,
-  };
+  rocksdb_options_t options;
+  rocksdb_options_init(&options);
+  options.create_if_missing = true;
 
   rocksdb_column_family_descriptor_t descriptor = rocksdb_column_family_descriptor("default", NULL);
 
