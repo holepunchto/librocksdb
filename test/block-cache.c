@@ -30,7 +30,7 @@ test_shared_cache(const char *path, rocksdb_cache_t block_cache, uint64_t capaci
   rocksdb_column_family_t *families[2];
 
   rocksdb_options_t options;
-  rocksdb_options_init(&options, 9);
+  rocksdb_options_init(&options);
   options.create_if_missing = true;
   options.create_missing_column_families = true;
   options.block_cache = block_cache;
@@ -72,13 +72,13 @@ test_shared_cache(const char *path, rocksdb_cache_t block_cache, uint64_t capaci
 int
 main() {
   rocksdb_cache_t lru = {.type = rocksdb_lru_cache};
-  rocksdb_lru_cache_options_init(&lru.lru, 0);
+  rocksdb_lru_cache_options_init(&lru.lru);
   lru.lru.capacity = 4 * 1024 * 1024;
 
   test_shared_cache("test/fixtures/block-cache-lru.db", lru, 4 * 1024 * 1024);
 
   rocksdb_cache_t hyper_clock = {.type = rocksdb_hyper_clock_cache};
-  rocksdb_hyper_clock_cache_options_init(&hyper_clock.hyper_clock, 0);
+  rocksdb_hyper_clock_cache_options_init(&hyper_clock.hyper_clock);
   hyper_clock.hyper_clock.capacity = 8 * 1024 * 1024;
 
   test_shared_cache("test/fixtures/block-cache-hyper-clock.db", hyper_clock, 8 * 1024 * 1024);

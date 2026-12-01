@@ -15,7 +15,7 @@ main() {
   rocksdb_column_family_t *family;
 
   rocksdb_options_t options;
-  rocksdb_options_init(&options, 9);
+  rocksdb_options_init(&options);
   options.create_if_missing = true;
 
   rocksdb_column_family_descriptor_t descriptor = rocksdb_column_family_descriptor("default", NULL);
@@ -27,7 +27,7 @@ main() {
   rocksdb_open_cleanup(&open);
 
   rocksdb_write_options_t write_options;
-  rocksdb_write_options_init(&write_options, 1);
+  rocksdb_write_options_init(&write_options);
   write_options.sync = true;
 
   rocksdb_write_t writes[1];
@@ -55,19 +55,6 @@ main() {
   assert(reads[0].value.len == 5);
   assert(memcmp(reads[0].value.data, "world", 5) == 0);
   rocksdb_read_cleanup(&read_batch);
-
-  // a caller on the previous version has no sync field to read
-  rocksdb_write_options_t old_write_options;
-  rocksdb_write_options_init(&old_write_options, 0);
-
-  writes[0].key = rocksdb_slice_init("hello", 5);
-  writes[0].value = rocksdb_slice_init("earth", 5);
-
-  rocksdb_write_batch_t old_write_batch;
-  e = rocksdb_write(&db, &old_write_batch, writes, 1, &old_write_options, NULL);
-  assert(e == 0);
-  assert(old_write_batch.error == NULL);
-  rocksdb_write_cleanup(&old_write_batch);
 
   e = rocksdb_column_family_destroy(&db, family);
   assert(e == 0);

@@ -14,7 +14,7 @@ static uv_loop_t *loop;
 static rocksdb_column_family_descriptor_t
 descriptor(void) {
   rocksdb_column_family_options_t family_options;
-  rocksdb_column_family_options_init(&family_options, 8);
+  rocksdb_column_family_options_init(&family_options);
   family_options.enable_blob_files = true;
   family_options.min_blob_size = 16;
   family_options.enable_blob_direct_write = true;
@@ -28,7 +28,7 @@ open_db(rocksdb_t *db, rocksdb_column_family_t **family) {
   int e;
 
   rocksdb_options_t options;
-  rocksdb_options_init(&options, 10);
+  rocksdb_options_init(&options);
   options.create_if_missing = true;
   options.allow_concurrent_memtable_write = false;
 
@@ -104,9 +104,9 @@ main() {
     rocksdb_t db;
     rocksdb_column_family_t *family;
 
-    rocksdb_options_t options = {
-      .create_if_missing = true,
-    };
+    rocksdb_options_t options;
+    rocksdb_options_init(&options);
+    options.create_if_missing = true;
 
     rocksdb_column_family_descriptor_t descriptors[] = {descriptor()};
 

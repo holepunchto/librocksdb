@@ -34,7 +34,6 @@ typedef struct rocksdb_column_family_options_s rocksdb_column_family_options_t;
 typedef struct rocksdb_read_options_s rocksdb_read_options_t;
 typedef struct rocksdb_write_options_s rocksdb_write_options_t;
 typedef struct rocksdb_iterator_options_s rocksdb_iterator_options_t;
-typedef struct rocksdb_flush_options_s rocksdb_flush_options_t;
 typedef struct rocksdb_compact_range_options_s rocksdb_compact_range_options_t;
 typedef struct rocksdb_approximate_size_options_s rocksdb_approximate_size_options_t;
 typedef struct rocksdb_column_family_s rocksdb_column_family_t;
@@ -98,55 +97,37 @@ typedef enum {
   rocksdb_hyper_clock_cache = 2,
 } rocksdb_cache_type_t;
 
-/** @version 0 */
 struct rocksdb_lru_cache_options_s {
-  int version;
-
-  /** @since 0 */
   uint64_t capacity;
 
   /**
    * The cache is split into 2^num_shard_bits shards. A negative value lets
    * RocksDB pick.
-   *
-   * @since 0
    */
   int num_shard_bits;
 
-  /** @since 0 */
   bool strict_capacity_limit;
 
-  /** @since 0 */
   double high_pri_pool_ratio;
 
-  /** @since 0 */
   double low_pri_pool_ratio;
 };
 
-/** @version 0 */
 struct rocksdb_hyper_clock_cache_options_s {
-  int version;
-
-  /** @since 0 */
   uint64_t capacity;
 
   /**
    * The expected average charge of a cache entry. Zero lets the cache adapt
    * to the actual entries.
-   *
-   * @since 0
    */
   uint64_t estimated_entry_charge;
 
   /**
    * The cache is split into 2^num_shard_bits shards. A negative value lets
    * RocksDB pick.
-   *
-   * @since 0
    */
   int num_shard_bits;
 
-  /** @since 0 */
   bool strict_capacity_limit;
 };
 
@@ -159,86 +140,58 @@ struct rocksdb_cache_s {
   };
 };
 
-/** @version 10 */
 struct rocksdb_options_s {
-  int version;
-
-  /** @since 0 */
   bool read_only;
 
-  /** @since 0 */
   bool create_if_missing;
 
-  /** @since 0 */
   bool create_missing_column_families;
 
-  /** @since 0 */
   int max_background_jobs;
 
-  /** @since 0 */
   uint64_t bytes_per_sync;
 
-  /** @since 1 */
   int max_open_files;
 
-  /** @since 1 */
   bool use_direct_reads;
 
-  /** @since 2 */
   bool avoid_unnecessary_blocking_io;
 
-  /** @since 2 */
   bool skip_stats_update_on_db_open;
 
-  /** @since 2 */
   bool use_direct_io_for_flush_and_compaction;
 
-  /** @since 2 */
   int max_file_opening_threads;
 
-  /** @since 3 */
   int lock;
 
-  /** @since 4 */
   rocksdb_wal_recovery_mode_t wal_recovery_mode;
 
-  /** @since 5 */
   bool best_efforts_recovery;
 
-  /** @since 6 */
   bool enable_statistics;
 
-  /** @since 6 */
   rocksdb_stats_level_t stats_level;
 
-  /** @since 7 */
   uint64_t wal_ttl_seconds;
 
-  /** @since 7 */
   uint64_t wal_size_limit_mb;
 
-  /** @since 8 */
   bool avoid_flush_during_shutdown;
 
-  /** @since 8 */
   const rocksdb_slice_t *wal_filter_prefixes;
 
-  /** @since 8 */
   size_t wal_filter_prefixes_len;
 
   /**
    * The block cache shared by every column family that does not disable it.
    * With `rocksdb_default_cache`, each column family instead gets its own
    * cache of RocksDB's default type and size.
-   *
-   * @since 9
    */
   rocksdb_cache_t block_cache;
 
   /**
    * Must be disabled to open column families with blob direct writes.
-   *
-   * @since 10
    */
   bool allow_concurrent_memtable_write;
 };
@@ -275,22 +228,13 @@ typedef enum {
   rocksdb_force_optimized_bottommost_level_compaction = 3,
 } rocksdb_bottommost_level_compaction_t;
 
-/** @version 0 */
 struct rocksdb_bloom_filter_options_s {
-  int version;
-
-  /** @since 0 */
   double bits_per_key;
 };
 
-/** @version 0 */
 struct rocksdb_ribbon_filter_options_s {
-  int version;
-
-  /** @since 0 */
   double bloom_equivalent_bits_per_key;
 
-  /** @since 0 */
   int bloom_before_level;
 };
 
@@ -303,76 +247,51 @@ struct rocksdb_filter_policy_s {
   };
 };
 
-/** @version 8 */
 struct rocksdb_column_family_options_s {
-  int version;
-
-  /** @since 0 */
   rocksdb_compaction_style_t compaction_style;
 
-  /** @since 0 */
   bool enable_blob_files;
 
-  /** @since 0 */
   uint64_t min_blob_size;
 
-  /** @since 0 */
   uint64_t blob_file_size;
 
-  /** @since 0 */
   bool enable_blob_garbage_collection;
 
-  /** @since 0 */
   uint64_t block_size;
 
-  /** @since 0 */
   bool cache_index_and_filter_blocks;
 
-  /** @since 0 */
   uint32_t format_version;
 
-  /** @since 1 */
   bool optimize_filters_for_memory;
 
-  /** @since 1 */
   bool no_block_cache;
 
-  /** @since 2 */
   rocksdb_filter_policy_t filter_policy;
 
-  /** @since 3 */
   rocksdb_pinning_tier_t top_level_index_pinning_tier;
 
-  /** @since 3 */
   rocksdb_pinning_tier_t partition_pinning_tier;
 
-  /** @since 3 */
   rocksdb_pinning_tier_t unpartitioned_pinning_tier;
 
-  /** @since 4 */
   bool optimize_filters_for_hits;
 
-  /** @since 4 */
   int num_levels;
 
-  /** @since 4 */
   int max_write_buffer_number;
 
-  /** @since 5 */
   double blob_garbage_collection_age_cutoff;
 
-  /** @since 5 */
   double blob_garbage_collection_force_threshold;
 
-  /** @since 6 */
   uint64_t write_buffer_size;
 
   /**
    * Files older than this are rewritten to the level they are already in,
    * which is the only compaction that rewrites the bottommost level. Zero
    * disables it.
-   *
-   * @since 7
    */
   uint64_t periodic_compaction_seconds;
 
@@ -380,93 +299,54 @@ struct rocksdb_column_family_options_s {
    * Values of at least `min_blob_size` are written to blob files as they are
    * written, rather than when the memtable is flushed. Requires
    * `enable_blob_files` and disabling `allow_concurrent_memtable_write`.
-   *
-   * @since 8
    */
   bool enable_blob_direct_write;
 
   /**
    * The number of blob files that direct writes are spread across.
-   *
-   * @since 8
    */
   uint32_t blob_direct_write_partitions;
 };
 
-/** @version 1 */
 struct rocksdb_read_options_s {
-  int version;
-
-  /** @since 0 */
   rocksdb_snapshot_t *snapshot;
 
-  /** @since 1 */
   bool async_io;
 
-  /** @since 1 */
   bool fill_cache;
 };
 
-/** @version 1 */
 struct rocksdb_write_options_s {
-  int version;
-
   /**
    * Return from the write only once it has been flushed from the operating
    * system buffers to the write-ahead log on disk.
-   *
-   * @since 1
    */
   bool sync;
 };
 
-/** @version 0 */
 struct rocksdb_iterator_options_s {
-  int version;
-
-  /** @since 0 */
   bool reverse;
 
-  /** @since 0 */
   bool keys_only;
 
-  /** @since 0 */
   rocksdb_snapshot_t *snapshot;
 };
 
-/** @version 0 */
-struct rocksdb_flush_options_s {
-  int version;
-};
-
-/** @version 1 */
 struct rocksdb_compact_range_options_s {
-  int version;
-
-  /** @since 0 */
   bool exclusive_manual_compaction;
 
-  /** @since 1 */
   rocksdb_blob_garbage_collection_policy_t blob_garbage_collection_policy;
 
-  /** @since 1 */
   double blob_garbage_collection_age_cutoff;
 
-  /** @since 1 */
   rocksdb_bottommost_level_compaction_t bottommost_level_compaction;
 };
 
-/** @version 0 */
 struct rocksdb_approximate_size_options_s {
-  int version;
-
-  /** @since 0 */
   bool include_memtables;
 
-  /** @since 0 */
   bool include_files;
 
-  /** @since 0 */
   double files_size_error_margin;
 };
 
@@ -475,23 +355,15 @@ typedef enum {
   rocksdb_wal_file_alive = 1,
 } rocksdb_wal_file_type_t;
 
-/** @version 0 */
 struct rocksdb_wal_file_s {
-  int version;
-
-  /** @since 0 */
   char path[4096 + 1 /* NULL */];
 
-  /** @since 0 */
   uint64_t number;
 
-  /** @since 0 */
   rocksdb_wal_file_type_t type;
 
-  /** @since 0 */
   uint64_t start_sequence;
 
-  /** @since 0 */
   uint64_t size;
 };
 
@@ -687,8 +559,6 @@ struct rocksdb_write_batch_s {
 struct rocksdb_flush_s {
   rocksdb_req_t req;
 
-  rocksdb_flush_options_t options;
-
   rocksdb_column_family_t *column_family;
 
   char *error;
@@ -811,40 +681,37 @@ struct rocksdb_s {
 };
 
 ROCKSDB_EXPORT void
-rocksdb_options_init(rocksdb_options_t *options, int version);
+rocksdb_options_init(rocksdb_options_t *options);
 
 ROCKSDB_EXPORT void
-rocksdb_column_family_options_init(rocksdb_column_family_options_t *options, int version);
+rocksdb_column_family_options_init(rocksdb_column_family_options_t *options);
 
 ROCKSDB_EXPORT void
-rocksdb_read_options_init(rocksdb_read_options_t *options, int version);
+rocksdb_read_options_init(rocksdb_read_options_t *options);
 
 ROCKSDB_EXPORT void
-rocksdb_write_options_init(rocksdb_write_options_t *options, int version);
+rocksdb_write_options_init(rocksdb_write_options_t *options);
 
 ROCKSDB_EXPORT void
-rocksdb_iterator_options_init(rocksdb_iterator_options_t *options, int version);
+rocksdb_iterator_options_init(rocksdb_iterator_options_t *options);
 
 ROCKSDB_EXPORT void
-rocksdb_flush_options_init(rocksdb_flush_options_t *options, int version);
+rocksdb_compact_range_options_init(rocksdb_compact_range_options_t *options);
 
 ROCKSDB_EXPORT void
-rocksdb_compact_range_options_init(rocksdb_compact_range_options_t *options, int version);
+rocksdb_approximate_size_options_init(rocksdb_approximate_size_options_t *options);
 
 ROCKSDB_EXPORT void
-rocksdb_approximate_size_options_init(rocksdb_approximate_size_options_t *options, int version);
+rocksdb_bloom_filter_options_init(rocksdb_bloom_filter_options_t *options);
 
 ROCKSDB_EXPORT void
-rocksdb_bloom_filter_options_init(rocksdb_bloom_filter_options_t *options, int version);
+rocksdb_ribbon_filter_options_init(rocksdb_ribbon_filter_options_t *options);
 
 ROCKSDB_EXPORT void
-rocksdb_ribbon_filter_options_init(rocksdb_ribbon_filter_options_t *options, int version);
+rocksdb_lru_cache_options_init(rocksdb_lru_cache_options_t *options);
 
 ROCKSDB_EXPORT void
-rocksdb_lru_cache_options_init(rocksdb_lru_cache_options_t *options, int version);
-
-ROCKSDB_EXPORT void
-rocksdb_hyper_clock_cache_options_init(rocksdb_hyper_clock_cache_options_t *options, int version);
+rocksdb_hyper_clock_cache_options_init(rocksdb_hyper_clock_cache_options_t *options);
 
 ROCKSDB_EXPORT int
 rocksdb_open(uv_loop_t *loop, rocksdb_t *db, rocksdb_open_t *req, const char *path, const rocksdb_options_t *options, const rocksdb_column_family_descriptor_t column_families[], rocksdb_column_family_t *handles[], size_t len, rocksdb_idle_cb idle, rocksdb_open_cb cb);
@@ -928,7 +795,7 @@ ROCKSDB_EXPORT void
 rocksdb_write_cleanup(rocksdb_write_batch_t *req);
 
 ROCKSDB_EXPORT int
-rocksdb_flush(rocksdb_t *db, rocksdb_flush_t *req, rocksdb_column_family_t *column_family, const rocksdb_flush_options_t *options, rocksdb_flush_cb cb);
+rocksdb_flush(rocksdb_t *db, rocksdb_flush_t *req, rocksdb_column_family_t *column_family, rocksdb_flush_cb cb);
 
 ROCKSDB_EXPORT void
 rocksdb_flush_cleanup(rocksdb_flush_t *req);

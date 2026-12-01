@@ -49,11 +49,11 @@ on_write(rocksdb_write_batch_t *req, int status) {
   rocksdb_slice_t start = rocksdb_slice_init("b", 2);
   rocksdb_slice_t end = rocksdb_slice_init("e", 2);
 
-  rocksdb_compact_range_options_t options = {
-      .blob_garbage_collection_policy = rocksdb_force_blob_garbage_collection_policy,
-      .blob_garbage_collection_age_cutoff = 0.0,
-      .bottommost_level_compaction = rocksdb_force_bottommost_level_compaction
-  };
+  rocksdb_compact_range_options_t options;
+  rocksdb_compact_range_options_init(&options);
+  options.blob_garbage_collection_policy = rocksdb_force_blob_garbage_collection_policy;
+  options.blob_garbage_collection_age_cutoff = 0.0;
+  options.bottommost_level_compaction = rocksdb_force_bottommost_level_compaction;
 
   e = rocksdb_compact_range(&db, &compact_range, family, start, end, &options, on_compact_range);
   assert(e == 0);
@@ -97,9 +97,9 @@ main() {
 
   loop = uv_default_loop();
 
-  rocksdb_options_t options = {
-    .create_if_missing = true,
-  };
+  rocksdb_options_t options;
+  rocksdb_options_init(&options);
+  options.create_if_missing = true;
 
   rocksdb_column_family_descriptor_t descriptor = rocksdb_column_family_descriptor("default", NULL);
   descriptor.options.blob_garbage_collection_age_cutoff = 0.0;

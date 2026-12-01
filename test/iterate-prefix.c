@@ -138,9 +138,9 @@ main() {
 
   loop = uv_default_loop();
 
-  rocksdb_options_t options = {
-    .create_if_missing = true,
-  };
+  rocksdb_options_t options;
+  rocksdb_options_init(&options);
+  options.create_if_missing = true;
 
   rocksdb_column_family_descriptor_t descriptor = rocksdb_column_family_descriptor("default", NULL);
 

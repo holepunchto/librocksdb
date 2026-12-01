@@ -159,7 +159,6 @@ rocksdb__from(WalFileType type) {
 namespace {
 
 static const rocksdb_options_t rocksdb__default_options = {
-  .version = 10,
   .read_only = false,
   .create_if_missing = false,
   .create_missing_column_families = false,
@@ -188,7 +187,6 @@ static const rocksdb_options_t rocksdb__default_options = {
 };
 
 static const rocksdb_column_family_options_t rocksdb__default_column_family_options = {
-  .version = 8,
   .compaction_style = rocksdb_level_compaction,
   .enable_blob_files = false,
   .min_blob_size = 0,
@@ -217,30 +215,22 @@ static const rocksdb_column_family_options_t rocksdb__default_column_family_opti
 };
 
 static const rocksdb_iterator_options_t rocksdb__default_iterator_options = {
-  .version = 0,
   .reverse = false,
   .keys_only = false,
   .snapshot = nullptr,
 };
 
 static const rocksdb_read_options_t rocksdb__default_read_options = {
-  .version = 1,
   .snapshot = nullptr,
   .async_io = false,
   .fill_cache = true,
 };
 
 static const rocksdb_write_options_t rocksdb__default_write_options = {
-  .version = 1,
   .sync = false,
 };
 
-static const rocksdb_flush_options_t rocksdb__default_flush_options = {
-  .version = 0,
-};
-
 static const rocksdb_compact_range_options_t rocksdb__default_compact_range_options = {
-  .version = 1,
   .exclusive_manual_compaction = true,
   .blob_garbage_collection_policy = rocksdb_default_blob_garbage_collection_policy,
   .blob_garbage_collection_age_cutoff = 0.25,
@@ -248,25 +238,21 @@ static const rocksdb_compact_range_options_t rocksdb__default_compact_range_opti
 };
 
 static const rocksdb_approximate_size_options_t rocksdb__default_approximate_size_options = {
-  .version = 0,
   .include_memtables = false,
   .include_files = true,
   .files_size_error_margin = -1.0,
 };
 
 static const rocksdb_bloom_filter_options_t rocksdb__default_bloom_filter_options = {
-  .version = 0,
   .bits_per_key = 10.0,
 };
 
 static const rocksdb_ribbon_filter_options_t rocksdb__default_ribbon_filter_options = {
-  .version = 0,
   .bloom_equivalent_bits_per_key = 10.0,
   .bloom_before_level = 0,
 };
 
 static const rocksdb_lru_cache_options_t rocksdb__default_lru_cache_options = {
-  .version = 0,
   .capacity = 32 * 1024 * 1024,
   .num_shard_bits = -1,
   .strict_capacity_limit = false,
@@ -275,7 +261,6 @@ static const rocksdb_lru_cache_options_t rocksdb__default_lru_cache_options = {
 };
 
 static const rocksdb_hyper_clock_cache_options_t rocksdb__default_hyper_clock_cache_options = {
-  .version = 0,
   .capacity = 32 * 1024 * 1024,
   .estimated_entry_charge = 0,
   .num_shard_bits = -1,
@@ -285,17 +270,6 @@ static const rocksdb_hyper_clock_cache_options_t rocksdb__default_hyper_clock_ca
 } // namespace
 
 namespace {
-
-template <typename M>
-struct rocksdb__member_class;
-
-template <typename C, typename V>
-struct rocksdb__member_class<V C::*> {
-  using type = C;
-};
-
-template <auto P>
-using rocksdb__member_class_t = typename rocksdb__member_class<decltype(P)>::type;
 
 template <typename T>
 static const T &
@@ -329,12 +303,6 @@ template <>
 inline const rocksdb_iterator_options_t &
 rocksdb__options_default() {
   return rocksdb__default_iterator_options;
-}
-
-template <>
-inline const rocksdb_flush_options_t &
-rocksdb__options_default() {
-  return rocksdb__default_flush_options;
 }
 
 template <>
@@ -373,178 +341,10 @@ rocksdb__options_default() {
   return rocksdb__default_hyper_clock_cache_options;
 }
 
-template <auto P, typename T>
-static inline T
-rocksdb__option(const rocksdb__member_class_t<P> *options, int min_version, T fallback = T(rocksdb__options_default<rocksdb__member_class_t<P>>().*P)) {
-  return options->version >= min_version ? T(options->*P) : fallback;
-}
-
-template <typename T>
-static inline size_t
-rocksdb__options_size(int version);
-
-template <>
-inline size_t
-rocksdb__options_size<rocksdb_options_t>(int version) {
-  switch (version) {
-  case 0:
-    return offsetof(rocksdb_options_t, max_open_files);
-  case 1:
-    return offsetof(rocksdb_options_t, avoid_unnecessary_blocking_io);
-  case 2:
-    return offsetof(rocksdb_options_t, lock);
-  case 3:
-    return offsetof(rocksdb_options_t, wal_recovery_mode);
-  case 4:
-    return offsetof(rocksdb_options_t, best_efforts_recovery);
-  case 5:
-    return offsetof(rocksdb_options_t, enable_statistics);
-  case 6:
-    return offsetof(rocksdb_options_t, wal_ttl_seconds);
-  case 7:
-    return offsetof(rocksdb_options_t, avoid_flush_during_shutdown);
-  case 8:
-    return offsetof(rocksdb_options_t, block_cache);
-  case 9:
-    return offsetof(rocksdb_options_t, allow_concurrent_memtable_write);
-  default:
-    return sizeof(rocksdb_options_t);
-  }
-}
-
-template <>
-inline size_t
-rocksdb__options_size<rocksdb_column_family_options_t>(int version) {
-  switch (version) {
-  case 0:
-    return offsetof(rocksdb_column_family_options_t, optimize_filters_for_memory);
-  case 1:
-    return offsetof(rocksdb_column_family_options_t, filter_policy);
-  case 2:
-    return offsetof(rocksdb_column_family_options_t, top_level_index_pinning_tier);
-  case 3:
-    return offsetof(rocksdb_column_family_options_t, optimize_filters_for_hits);
-  case 4:
-    return offsetof(rocksdb_column_family_options_t, blob_garbage_collection_age_cutoff);
-  case 5:
-    return offsetof(rocksdb_column_family_options_t, write_buffer_size);
-  case 6:
-    return offsetof(rocksdb_column_family_options_t, periodic_compaction_seconds);
-  case 7:
-    return offsetof(rocksdb_column_family_options_t, enable_blob_direct_write);
-  default:
-    return sizeof(rocksdb_column_family_options_t);
-  }
-}
-
-template <>
-inline size_t
-rocksdb__options_size<rocksdb_read_options_t>(int version) {
-  switch (version) {
-  case 0:
-    return offsetof(rocksdb_read_options_t, async_io);
-  default:
-    return sizeof(rocksdb_read_options_t);
-  }
-}
-
-template <>
-inline size_t
-rocksdb__options_size<rocksdb_write_options_t>(int version) {
-  switch (version) {
-  case 0:
-    return offsetof(rocksdb_write_options_t, sync);
-  default:
-    return sizeof(rocksdb_write_options_t);
-  }
-}
-
-template <>
-inline size_t
-rocksdb__options_size<rocksdb_iterator_options_t>(int version) {
-  switch (version) {
-  default:
-    return sizeof(rocksdb_iterator_options_t);
-  }
-}
-
-template <>
-inline size_t
-rocksdb__options_size<rocksdb_flush_options_t>(int version) {
-  switch (version) {
-  default:
-    return sizeof(rocksdb_flush_options_t);
-  }
-}
-
-template <>
-inline size_t
-rocksdb__options_size<rocksdb_compact_range_options_t>(int version) {
-  switch (version) {
-  case 0:
-    return offsetof(rocksdb_compact_range_options_t, blob_garbage_collection_policy);
-  default:
-    return sizeof(rocksdb_compact_range_options_t);
-  }
-}
-
-template <>
-inline size_t
-rocksdb__options_size<rocksdb_approximate_size_options_t>(int version) {
-  switch (version) {
-  default:
-    return sizeof(rocksdb_approximate_size_options_t);
-  }
-}
-
-template <>
-inline size_t
-rocksdb__options_size<rocksdb_bloom_filter_options_t>(int version) {
-  switch (version) {
-  default:
-    return sizeof(rocksdb_bloom_filter_options_t);
-  }
-}
-
-template <>
-inline size_t
-rocksdb__options_size<rocksdb_ribbon_filter_options_t>(int version) {
-  switch (version) {
-  default:
-    return sizeof(rocksdb_ribbon_filter_options_t);
-  }
-}
-
-template <>
-inline size_t
-rocksdb__options_size<rocksdb_lru_cache_options_t>(int version) {
-  switch (version) {
-  default:
-    return sizeof(rocksdb_lru_cache_options_t);
-  }
-}
-
-template <>
-inline size_t
-rocksdb__options_size<rocksdb_hyper_clock_cache_options_t>(int version) {
-  switch (version) {
-  default:
-    return sizeof(rocksdb_hyper_clock_cache_options_t);
-  }
-}
-
-template <typename T>
-static inline size_t
-rocksdb__options_size(const T *options) {
-  return rocksdb__options_size<T>(options->version);
-}
-
 template <typename T>
 static inline void
-rocksdb__options_init(T *options, int version) {
-  memcpy(options, &rocksdb__options_default<T>(), rocksdb__options_size<T>(version));
-
-  options->version = version;
+rocksdb__options_init(T *options) {
+  *options = rocksdb__options_default<T>();
 }
 
 } // namespace
@@ -874,63 +674,58 @@ private:
 } // namespace
 
 extern "C" void
-rocksdb_options_init(rocksdb_options_t *options, int version) {
-  rocksdb__options_init(options, version);
+rocksdb_options_init(rocksdb_options_t *options) {
+  rocksdb__options_init(options);
 }
 
 extern "C" void
-rocksdb_column_family_options_init(rocksdb_column_family_options_t *options, int version) {
-  rocksdb__options_init(options, version);
+rocksdb_column_family_options_init(rocksdb_column_family_options_t *options) {
+  rocksdb__options_init(options);
 }
 
 extern "C" void
-rocksdb_read_options_init(rocksdb_read_options_t *options, int version) {
-  rocksdb__options_init(options, version);
+rocksdb_read_options_init(rocksdb_read_options_t *options) {
+  rocksdb__options_init(options);
 }
 
 extern "C" void
-rocksdb_write_options_init(rocksdb_write_options_t *options, int version) {
-  rocksdb__options_init(options, version);
+rocksdb_write_options_init(rocksdb_write_options_t *options) {
+  rocksdb__options_init(options);
 }
 
 extern "C" void
-rocksdb_iterator_options_init(rocksdb_iterator_options_t *options, int version) {
-  rocksdb__options_init(options, version);
+rocksdb_iterator_options_init(rocksdb_iterator_options_t *options) {
+  rocksdb__options_init(options);
 }
 
 extern "C" void
-rocksdb_flush_options_init(rocksdb_flush_options_t *options, int version) {
-  rocksdb__options_init(options, version);
+rocksdb_compact_range_options_init(rocksdb_compact_range_options_t *options) {
+  rocksdb__options_init(options);
 }
 
 extern "C" void
-rocksdb_compact_range_options_init(rocksdb_compact_range_options_t *options, int version) {
-  rocksdb__options_init(options, version);
+rocksdb_approximate_size_options_init(rocksdb_approximate_size_options_t *options) {
+  rocksdb__options_init(options);
 }
 
 extern "C" void
-rocksdb_approximate_size_options_init(rocksdb_approximate_size_options_t *options, int version) {
-  rocksdb__options_init(options, version);
+rocksdb_bloom_filter_options_init(rocksdb_bloom_filter_options_t *options) {
+  rocksdb__options_init(options);
 }
 
 extern "C" void
-rocksdb_bloom_filter_options_init(rocksdb_bloom_filter_options_t *options, int version) {
-  rocksdb__options_init(options, version);
+rocksdb_ribbon_filter_options_init(rocksdb_ribbon_filter_options_t *options) {
+  rocksdb__options_init(options);
 }
 
 extern "C" void
-rocksdb_ribbon_filter_options_init(rocksdb_ribbon_filter_options_t *options, int version) {
-  rocksdb__options_init(options, version);
+rocksdb_lru_cache_options_init(rocksdb_lru_cache_options_t *options) {
+  rocksdb__options_init(options);
 }
 
 extern "C" void
-rocksdb_lru_cache_options_init(rocksdb_lru_cache_options_t *options, int version) {
-  rocksdb__options_init(options, version);
-}
-
-extern "C" void
-rocksdb_hyper_clock_cache_options_init(rocksdb_hyper_clock_cache_options_t *options, int version) {
-  rocksdb__options_init(options, version);
+rocksdb_hyper_clock_cache_options_init(rocksdb_hyper_clock_cache_options_t *options) {
+  rocksdb__options_init(options);
 }
 
 namespace {
@@ -961,97 +756,56 @@ rocksdb__on_open(uv_work_t *handle) {
 
   DBOptions options;
 
-  options.create_if_missing = rocksdb__option<&rocksdb_options_t::create_if_missing, bool>(
-    &req->options, 0
-  );
+  options.create_if_missing = req->options.create_if_missing;
 
-  options.create_missing_column_families = rocksdb__option<&rocksdb_options_t::create_missing_column_families, bool>(
-    &req->options, 0
-  );
+  options.create_missing_column_families = req->options.create_missing_column_families;
 
-  options.max_background_jobs = rocksdb__option<&rocksdb_options_t::max_background_jobs, int>(
-    &req->options, 0
-  );
+  options.max_background_jobs = req->options.max_background_jobs;
 
-  options.bytes_per_sync = rocksdb__option<&rocksdb_options_t::bytes_per_sync, uint64_t>(
-    &req->options, 0
-  );
+  options.bytes_per_sync = req->options.bytes_per_sync;
 
-  options.max_open_files = rocksdb__option<&rocksdb_options_t::max_open_files, int>(
-    &req->options, 1
-  );
+  options.max_open_files = req->options.max_open_files;
 
-  options.use_direct_reads = rocksdb__option<&rocksdb_options_t::use_direct_reads, bool>(
-    &req->options, 1
-  );
+  options.use_direct_reads = req->options.use_direct_reads;
 
-  options.avoid_unnecessary_blocking_io = rocksdb__option<&rocksdb_options_t::avoid_unnecessary_blocking_io, bool>(
-    &req->options, 2
-  );
+  options.avoid_unnecessary_blocking_io = req->options.avoid_unnecessary_blocking_io;
 
-  options.skip_stats_update_on_db_open = rocksdb__option<&rocksdb_options_t::skip_stats_update_on_db_open, bool>(
-    &req->options, 2
-  );
+  options.skip_stats_update_on_db_open = req->options.skip_stats_update_on_db_open;
 
-  options.use_direct_io_for_flush_and_compaction = rocksdb__option<&rocksdb_options_t::use_direct_io_for_flush_and_compaction, bool>(
-    &req->options, 2
-  );
+  options.use_direct_io_for_flush_and_compaction = req->options.use_direct_io_for_flush_and_compaction;
 
-  options.max_file_opening_threads = rocksdb__option<&rocksdb_options_t::max_file_opening_threads, bool>(
-    &req->options, 2
-  );
+  options.max_file_opening_threads = req->options.max_file_opening_threads;
 
-  auto lock = rocksdb__option<&rocksdb_options_t::lock, int>(
-    &req->options, 3
-  );
+  auto lock = req->options.lock;
 
-  auto wal_recovery_mode = rocksdb__option<&rocksdb_options_t::wal_recovery_mode, rocksdb_wal_recovery_mode_t>(
-    &req->options, 4
-  );
+  auto wal_recovery_mode = req->options.wal_recovery_mode;
 
   options.wal_recovery_mode = rocksdb__from(wal_recovery_mode);
 
-  options.best_efforts_recovery = rocksdb__option<&rocksdb_options_t::best_efforts_recovery, bool>(
-    &req->options, 5
-  );
+  options.best_efforts_recovery = req->options.best_efforts_recovery;
 
-  auto enable_statistics = rocksdb__option<&rocksdb_options_t::enable_statistics, bool>(&req->options, 6);
+  auto enable_statistics = req->options.enable_statistics;
 
   if (enable_statistics) {
-    auto stats_level =
-      rocksdb__option<&rocksdb_options_t::stats_level, rocksdb_stats_level_t>(&req->options, 6);
+    auto stats_level = req->options.stats_level;
 
     options.statistics = CreateDBStatistics();
     options.statistics->set_stats_level(rocksdb__from(stats_level));
   }
 
-  options.WAL_ttl_seconds = rocksdb__option<&rocksdb_options_t::wal_ttl_seconds, uint64_t>(
-    &req->options, 7
-  );
+  options.WAL_ttl_seconds = req->options.wal_ttl_seconds;
 
-  options.WAL_size_limit_MB = rocksdb__option<&rocksdb_options_t::wal_size_limit_mb, uint64_t>(
-    &req->options, 7
-  );
+  options.WAL_size_limit_MB = req->options.wal_size_limit_mb;
 
-  options.avoid_flush_during_shutdown = rocksdb__option<&rocksdb_options_t::avoid_flush_during_shutdown, bool>(
-    &req->options, 8
-  );
+  options.avoid_flush_during_shutdown = req->options.avoid_flush_during_shutdown;
 
-  options.allow_concurrent_memtable_write = rocksdb__option<&rocksdb_options_t::allow_concurrent_memtable_write, bool>(
-    &req->options, 10
-  );
+  options.allow_concurrent_memtable_write = req->options.allow_concurrent_memtable_write;
 
-  auto read_only = rocksdb__option<&rocksdb_options_t::read_only, bool>(
-    &req->options, 0
-  );
+  auto read_only = req->options.read_only;
 
-  auto wal_filter_prefixes = rocksdb__option<&rocksdb_options_t::wal_filter_prefixes, const rocksdb_slice_t *>(
-    &req->options, 8
-  );
+  auto wal_filter_prefixes = req->options.wal_filter_prefixes;
 
-  auto wal_filter_prefixes_len = rocksdb__option<&rocksdb_options_t::wal_filter_prefixes_len, size_t>(
-    &req->options, 8
-  );
+  auto wal_filter_prefixes_len = req->options.wal_filter_prefixes_len;
 
   if (options.create_if_missing) {
     std::string path(req->path);
@@ -1104,9 +858,7 @@ rocksdb__on_open(uv_work_t *handle) {
   // separate cache per column family with no way to bound the total.
   std::shared_ptr<Cache> block_cache;
 
-  auto block_cache_options = rocksdb__option<&rocksdb_options_t::block_cache, rocksdb_cache_t>(
-    &req->options, 9
-  );
+  auto block_cache_options = req->options.block_cache;
 
   switch (block_cache_options.type) {
   case rocksdb_lru_cache: {
@@ -1144,57 +896,35 @@ rocksdb__on_open(uv_work_t *handle) {
 
     ColumnFamilyOptions options;
 
-    auto compaction_style = rocksdb__option<&rocksdb_column_family_options_t::compaction_style, rocksdb_compaction_style_t>(
-      &column_family.options, 0
-    );
+    auto compaction_style = column_family.options.compaction_style;
 
     options.compaction_style = rocksdb__from(compaction_style);
 
-    options.enable_blob_files = rocksdb__option<&rocksdb_column_family_options_t::enable_blob_files, bool>(
-      &column_family.options, 0
-    );
+    options.enable_blob_files = column_family.options.enable_blob_files;
 
-    options.min_blob_size = rocksdb__option<&rocksdb_column_family_options_t::min_blob_size, uint64_t>(
-      &column_family.options, 0
-    );
+    options.min_blob_size = column_family.options.min_blob_size;
 
-    options.blob_file_size = rocksdb__option<&rocksdb_column_family_options_t::blob_file_size, uint64_t>(
-      &column_family.options, 0
-    );
+    options.blob_file_size = column_family.options.blob_file_size;
 
-    options.enable_blob_garbage_collection = rocksdb__option<&rocksdb_column_family_options_t::enable_blob_garbage_collection, bool>(
-      &column_family.options, 0
-    );
+    options.enable_blob_garbage_collection = column_family.options.enable_blob_garbage_collection;
 
     BlockBasedTableOptions table_options;
 
-    table_options.block_size = rocksdb__option<&rocksdb_column_family_options_t::block_size, uint64_t>(
-      &column_family.options, 0
-    );
+    table_options.block_size = column_family.options.block_size;
 
-    table_options.cache_index_and_filter_blocks = rocksdb__option<&rocksdb_column_family_options_t::cache_index_and_filter_blocks, bool>(
-      &column_family.options, 0
-    );
+    table_options.cache_index_and_filter_blocks = column_family.options.cache_index_and_filter_blocks;
 
-    table_options.format_version = rocksdb__option<&rocksdb_column_family_options_t::format_version, uint32_t>(
-      &column_family.options, 0
-    );
+    table_options.format_version = column_family.options.format_version;
 
-    table_options.optimize_filters_for_memory = rocksdb__option<&rocksdb_column_family_options_t::optimize_filters_for_memory, bool>(
-      &column_family.options, 1
-    );
+    table_options.optimize_filters_for_memory = column_family.options.optimize_filters_for_memory;
 
-    table_options.no_block_cache = rocksdb__option<&rocksdb_column_family_options_t::no_block_cache, bool>(
-      &column_family.options, 1
-    );
+    table_options.no_block_cache = column_family.options.no_block_cache;
 
     if (block_cache && !table_options.no_block_cache) {
       table_options.block_cache = block_cache;
     }
 
-    auto filter_policy = rocksdb__option<&rocksdb_column_family_options_t::filter_policy, rocksdb_filter_policy_t>(
-      &column_family.options, 2
-    );
+    auto filter_policy = column_family.options.filter_policy;
 
     switch (filter_policy.type) {
     case rocksdb_bloom_filter_policy:
@@ -1215,17 +945,11 @@ rocksdb__on_open(uv_work_t *handle) {
       break;
     }
 
-    auto top_level_index_pinning = rocksdb__option<&rocksdb_column_family_options_t::top_level_index_pinning_tier, rocksdb_pinning_tier_t>(
-      &column_family.options, 3
-    );
+    auto top_level_index_pinning = column_family.options.top_level_index_pinning_tier;
 
-    auto partition_pinning = rocksdb__option<&rocksdb_column_family_options_t::partition_pinning_tier, rocksdb_pinning_tier_t>(
-      &column_family.options, 3
-    );
+    auto partition_pinning = column_family.options.partition_pinning_tier;
 
-    auto unpartitioned_pinning = rocksdb__option<&rocksdb_column_family_options_t::unpartitioned_pinning_tier, rocksdb_pinning_tier_t>(
-      &column_family.options, 3
-    );
+    auto unpartitioned_pinning = column_family.options.unpartitioned_pinning_tier;
 
     table_options.metadata_cache_options = {
       .top_level_index_pinning = rocksdb__from(top_level_index_pinning),
@@ -1233,41 +957,23 @@ rocksdb__on_open(uv_work_t *handle) {
       .unpartitioned_pinning = rocksdb__from(unpartitioned_pinning),
     };
 
-    options.optimize_filters_for_hits = rocksdb__option<&rocksdb_column_family_options_t::optimize_filters_for_hits, bool>(
-      &column_family.options, 4
-    );
+    options.optimize_filters_for_hits = column_family.options.optimize_filters_for_hits;
 
-    options.num_levels = rocksdb__option<&rocksdb_column_family_options_t::num_levels, int>(
-      &column_family.options, 4
-    );
+    options.num_levels = column_family.options.num_levels;
 
-    options.max_write_buffer_number = rocksdb__option<&rocksdb_column_family_options_t::max_write_buffer_number, int>(
-      &column_family.options, 4
-    );
+    options.max_write_buffer_number = column_family.options.max_write_buffer_number;
 
-    options.blob_garbage_collection_age_cutoff = rocksdb__option<&rocksdb_column_family_options_t::blob_garbage_collection_age_cutoff, double>(
-      &column_family.options, 5
-    );
+    options.blob_garbage_collection_age_cutoff = column_family.options.blob_garbage_collection_age_cutoff;
 
-    options.blob_garbage_collection_force_threshold = rocksdb__option<&rocksdb_column_family_options_t::blob_garbage_collection_force_threshold, double>(
-      &column_family.options, 5
-    );
+    options.blob_garbage_collection_force_threshold = column_family.options.blob_garbage_collection_force_threshold;
 
-    options.write_buffer_size = rocksdb__option<&rocksdb_column_family_options_t::write_buffer_size, uint64_t>(
-      &column_family.options, 6
-    );
+    options.write_buffer_size = column_family.options.write_buffer_size;
 
-    options.periodic_compaction_seconds = rocksdb__option<&rocksdb_column_family_options_t::periodic_compaction_seconds, uint64_t>(
-      &column_family.options, 7
-    );
+    options.periodic_compaction_seconds = column_family.options.periodic_compaction_seconds;
 
-    options.enable_blob_direct_write = rocksdb__option<&rocksdb_column_family_options_t::enable_blob_direct_write, bool>(
-      &column_family.options, 8
-    );
+    options.enable_blob_direct_write = column_family.options.enable_blob_direct_write;
 
-    options.blob_direct_write_partitions = rocksdb__option<&rocksdb_column_family_options_t::blob_direct_write_partitions, uint32_t>(
-      &column_family.options, 8
-    );
+    options.blob_direct_write_partitions = column_family.options.blob_direct_write_partitions;
 
     options.table_factory = std::shared_ptr<TableFactory>(NewBlockBasedTableFactory(table_options));
 
@@ -1392,7 +1098,7 @@ rocksdb_open(uv_loop_t *loop, rocksdb_t *db, rocksdb_open_t *req, const char *pa
 
   req->options = rocksdb__default_options;
 
-  if (options) memcpy(&req->options, options, rocksdb__options_size(options));
+  if (options) req->options = *options;
 
   req->column_families = column_families;
   req->handles = handles;
@@ -1760,9 +1466,7 @@ rocksdb_column_family_descriptor(const char *name, const rocksdb_column_family_o
   descriptor.name = name;
   descriptor.options = rocksdb__default_column_family_options;
 
-  if (options) {
-    memcpy(&descriptor.options, options, rocksdb__options_size(options));
-  }
+  if (options) descriptor.options = *options;
 
   return descriptor;
 }
@@ -1969,9 +1673,7 @@ rocksdb__iterator_open(rocksdb_iterator_t *req) {
 
   const auto &range = req->range;
 
-  auto snapshot = rocksdb__option<&rocksdb_iterator_options_t::snapshot, rocksdb_snapshot_t *>(
-    &req->options, 0
-  );
+  auto snapshot = req->options.snapshot;
 
   ReadOptions options;
 
@@ -2005,9 +1707,7 @@ rocksdb__iterator_read(Iterator *iterator, rocksdb_iterator_t *req) {
 
 static inline void
 rocksdb__iterator_refresh(Iterator *iterator, rocksdb_iterator_t *req) {
-  auto snapshot = rocksdb__option<&rocksdb_iterator_options_t::snapshot, rocksdb_snapshot_t *>(
-    &req->options, 0
-  );
+  auto snapshot = req->options.snapshot;
 
   if (snapshot) {
     iterator->Refresh(reinterpret_cast<const Snapshot *>(snapshot->handle));
@@ -2077,7 +1777,7 @@ rocksdb_iterator_open(rocksdb_t *db, rocksdb_iterator_t *req, rocksdb_column_fam
   req->req.db = db;
   req->options = rocksdb__default_iterator_options;
 
-  if (options) memcpy(&req->options, options, rocksdb__options_size(options));
+  if (options) req->options = *options;
 
   req->column_family = column_family;
   req->handle = nullptr;
@@ -2196,7 +1896,7 @@ rocksdb_iterator_refresh(rocksdb_iterator_t *req, rocksdb_range_t range, const r
 
   req->options = rocksdb__default_iterator_options;
 
-  if (options) memcpy(&req->options, options, rocksdb__options_size(options));
+  if (options) req->options = *options;
 
   req->range = range;
   req->inflight = true;
@@ -2311,19 +2011,13 @@ rocksdb__on_read(uv_work_t *handle) {
 
     auto statuses = std::vector<Status>(req->len);
 
-    auto snapshot = rocksdb__option<&rocksdb_read_options_t::snapshot, rocksdb_snapshot_t *>(
-      &req->options, 0
-    );
+    auto snapshot = req->options.snapshot;
 
     ReadOptions options;
 
-    options.async_io = rocksdb__option<&rocksdb_read_options_t::async_io, bool>(
-      &req->options, 1
-    );
+    options.async_io = req->options.async_io;
 
-    options.fill_cache = rocksdb__option<&rocksdb_read_options_t::fill_cache, bool>(
-      &req->options, 1
-    );
+    options.fill_cache = req->options.fill_cache;
 
     if (snapshot) options.snapshot = reinterpret_cast<const Snapshot *>(snapshot->handle);
 
@@ -2375,7 +2069,7 @@ rocksdb_read(rocksdb_t *db, rocksdb_read_batch_t *req, rocksdb_read_t *reads, si
   req->req.db = db;
   req->options = rocksdb__default_read_options;
 
-  if (options) memcpy(&req->options, options, rocksdb__options_size(options));
+  if (options) req->options = *options;
 
   req->reads = reads;
   req->errors = nullptr;
@@ -2449,9 +2143,7 @@ rocksdb__on_write(uv_work_t *handle) {
 
     WriteOptions options;
 
-    options.sync = rocksdb__option<&rocksdb_write_options_t::sync, bool>(
-      &req->options, 1
-    );
+    options.sync = req->options.sync;
 
     auto status = db->Write(options, &batch);
 
@@ -2476,7 +2168,7 @@ rocksdb_write(rocksdb_t *db, rocksdb_write_batch_t *req, rocksdb_write_t *writes
   req->req.db = db;
   req->options = rocksdb__default_write_options;
 
-  if (options) memcpy(&req->options, options, rocksdb__options_size(options));
+  if (options) req->options = *options;
 
   req->writes = writes;
   req->error = nullptr;
@@ -2536,17 +2228,13 @@ rocksdb__on_flush(uv_work_t *handle) {
 } // namespace
 
 extern "C" int
-rocksdb_flush(rocksdb_t *db, rocksdb_flush_t *req, rocksdb_column_family_t *column_family, const rocksdb_flush_options_t *options, rocksdb_flush_cb cb) {
+rocksdb_flush(rocksdb_t *db, rocksdb_flush_t *req, rocksdb_column_family_t *column_family, rocksdb_flush_cb cb) {
   if (db->state != rocksdb_active) {
     return UV_EINVAL;
   }
 
   req->req.db = db;
   req->column_family = column_family;
-  req->options = rocksdb__default_flush_options;
-
-  if (options) memcpy(&req->options, options, rocksdb__options_size(options));
-
   req->error = nullptr;
   req->cb = cb;
 
@@ -2589,23 +2277,15 @@ rocksdb__on_compact(uv_work_t *handle) {
 
   CompactRangeOptions options;
 
-  options.exclusive_manual_compaction = rocksdb__option<&rocksdb_compact_range_options_t::exclusive_manual_compaction, bool>(
-    &req->options, 0
-  );
+  options.exclusive_manual_compaction = req->options.exclusive_manual_compaction;
 
-  auto blob_garbage_collection_policy = rocksdb__option<&rocksdb_compact_range_options_t::blob_garbage_collection_policy, rocksdb_blob_garbage_collection_policy_t>(
-    &req->options, 1
-  );
+  auto blob_garbage_collection_policy = req->options.blob_garbage_collection_policy;
 
   options.blob_garbage_collection_policy = rocksdb__from(blob_garbage_collection_policy);
 
-  options.blob_garbage_collection_age_cutoff = rocksdb__option<&rocksdb_compact_range_options_t::blob_garbage_collection_age_cutoff, double>(
-    &req->options, 1
-  );
+  options.blob_garbage_collection_age_cutoff = req->options.blob_garbage_collection_age_cutoff;
 
-  auto bottommost_level_compaction = rocksdb__option<&rocksdb_compact_range_options_t::bottommost_level_compaction, rocksdb_bottommost_level_compaction_t>(
-    &req->options, 1
-  );
+  auto bottommost_level_compaction = req->options.bottommost_level_compaction;
 
   options.bottommost_level_compaction = rocksdb__from(bottommost_level_compaction);
 
@@ -2637,7 +2317,7 @@ rocksdb_compact(rocksdb_t *db, rocksdb_compact_t *req, rocksdb_column_family_t *
   req->column_family = column_family;
   req->options = rocksdb__default_compact_range_options;
 
-  if (options) memcpy(&req->options, options, rocksdb__options_size(options));
+  if (options) req->options = *options;
 
   req->error = nullptr;
   req->cb = cb;
@@ -2684,23 +2364,15 @@ rocksdb__on_compact_range(uv_work_t *handle) {
 
   CompactRangeOptions options;
 
-  options.exclusive_manual_compaction = rocksdb__option<&rocksdb_compact_range_options_t::exclusive_manual_compaction, bool>(
-    &req->options, 0
-  );
+  options.exclusive_manual_compaction = req->options.exclusive_manual_compaction;
 
-  auto blob_garbage_collection_policy = rocksdb__option<&rocksdb_compact_range_options_t::blob_garbage_collection_policy, rocksdb_blob_garbage_collection_policy_t>(
-    &req->options, 1
-  );
+  auto blob_garbage_collection_policy = req->options.blob_garbage_collection_policy;
 
   options.blob_garbage_collection_policy = rocksdb__from(blob_garbage_collection_policy);
 
-  options.blob_garbage_collection_age_cutoff = rocksdb__option<&rocksdb_compact_range_options_t::blob_garbage_collection_age_cutoff, double>(
-    &req->options, 1
-  );
+  options.blob_garbage_collection_age_cutoff = req->options.blob_garbage_collection_age_cutoff;
 
-  auto bottommost_level_compaction = rocksdb__option<&rocksdb_compact_range_options_t::bottommost_level_compaction, rocksdb_bottommost_level_compaction_t>(
-    &req->options, 1
-  );
+  auto bottommost_level_compaction = req->options.bottommost_level_compaction;
 
   options.bottommost_level_compaction = rocksdb__from(bottommost_level_compaction);
 
@@ -2734,7 +2406,7 @@ rocksdb_compact_range(rocksdb_t *db, rocksdb_compact_range_t *req, rocksdb_colum
   req->end = end;
   req->options = rocksdb__default_compact_range_options;
 
-  if (options) memcpy(&req->options, options, rocksdb__options_size(options));
+  if (options) req->options = *options;
 
   req->error = nullptr;
   req->cb = cb;
@@ -2781,17 +2453,11 @@ rocksdb__on_approximate_size(uv_work_t *handle) {
 
   SizeApproximationOptions options;
 
-  options.include_memtables = rocksdb__option<&rocksdb_approximate_size_options_t::include_memtables, bool>(
-    &req->options, 0
-  );
+  options.include_memtables = req->options.include_memtables;
 
-  options.include_files = rocksdb__option<&rocksdb_approximate_size_options_t::include_files, bool>(
-    &req->options, 0
-  );
+  options.include_files = req->options.include_files;
 
-  options.files_size_error_margin = rocksdb__option<&rocksdb_approximate_size_options_t::files_size_error_margin, double>(
-    &req->options, 0
-  );
+  options.files_size_error_margin = req->options.files_size_error_margin;
 
   Range range;
 
@@ -2827,7 +2493,7 @@ rocksdb_approximate_size(rocksdb_t *db, rocksdb_approximate_size_t *req, rocksdb
   req->end = end;
   req->options = rocksdb__default_approximate_size_options;
 
-  if (options) memcpy(&req->options, options, rocksdb__options_size(options));
+  if (options) req->options = *options;
 
   req->error = nullptr;
   req->cb = cb;
@@ -2875,8 +2541,6 @@ rocksdb__on_current_wal_file(uv_work_t *handle) {
     auto path = wal->PathName();
 
     auto &file = req->result;
-
-    file.version = 0;
 
     strncpy(file.path, path.c_str(), sizeof(file.path) - 1);
 
