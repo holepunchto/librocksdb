@@ -145,7 +145,7 @@ struct rocksdb_cache_s {
   };
 };
 
-/** @version 9 */
+/** @version 10 */
 struct rocksdb_options_s {
   int version;
 
@@ -220,6 +220,13 @@ struct rocksdb_options_s {
    * @since 9
    */
   rocksdb_cache_t block_cache;
+
+  /**
+   * Must be disabled to open column families with blob direct writes.
+   *
+   * @since 10
+   */
+  bool allow_concurrent_memtable_write;
 };
 
 typedef enum {
@@ -282,7 +289,7 @@ struct rocksdb_filter_policy_s {
   };
 };
 
-/** @version 7 */
+/** @version 8 */
 struct rocksdb_column_family_options_s {
   int version;
 
@@ -354,6 +361,22 @@ struct rocksdb_column_family_options_s {
    * @since 7
    */
   uint64_t periodic_compaction_seconds;
+
+  /**
+   * Values of at least `min_blob_size` are written to blob files as they are
+   * written, rather than when the memtable is flushed. Requires
+   * `enable_blob_files` and disabling `allow_concurrent_memtable_write`.
+   *
+   * @since 8
+   */
+  bool enable_blob_direct_write;
+
+  /**
+   * The number of blob files that direct writes are spread across.
+   *
+   * @since 8
+   */
+  uint32_t blob_direct_write_partitions;
 };
 
 /** @version 1 */

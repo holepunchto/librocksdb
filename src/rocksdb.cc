@@ -159,7 +159,7 @@ rocksdb__from(WalFileType type) {
 namespace {
 
 static const rocksdb_options_t rocksdb__default_options = {
-  .version = 9,
+  .version = 10,
   .read_only = false,
   .create_if_missing = false,
   .create_missing_column_families = false,
@@ -184,10 +184,11 @@ static const rocksdb_options_t rocksdb__default_options = {
   .block_cache = (rocksdb_cache_t) {
     .type = rocksdb_default_cache,
   },
+  .allow_concurrent_memtable_write = true,
 };
 
 static const rocksdb_column_family_options_t rocksdb__default_column_family_options = {
-  .version = 6,
+  .version = 8,
   .compaction_style = rocksdb_level_compaction,
   .enable_blob_files = false,
   .min_blob_size = 0,
@@ -211,6 +212,8 @@ static const rocksdb_column_family_options_t rocksdb__default_column_family_opti
   .blob_garbage_collection_force_threshold = 1.0,
   .write_buffer_size = 64 * 1024 * 1024,
   .periodic_compaction_seconds = 0,
+  .enable_blob_direct_write = false,
+  .blob_direct_write_partitions = 1,
 };
 
 static const rocksdb_iterator_options_t rocksdb__default_iterator_options = {
@@ -402,6 +405,8 @@ rocksdb__options_size<rocksdb_options_t>(int version) {
     return offsetof(rocksdb_options_t, avoid_flush_during_shutdown);
   case 8:
     return offsetof(rocksdb_options_t, block_cache);
+  case 9:
+    return offsetof(rocksdb_options_t, allow_concurrent_memtable_write);
   default:
     return sizeof(rocksdb_options_t);
   }
@@ -425,6 +430,8 @@ rocksdb__options_size<rocksdb_column_family_options_t>(int version) {
     return offsetof(rocksdb_column_family_options_t, write_buffer_size);
   case 6:
     return offsetof(rocksdb_column_family_options_t, periodic_compaction_seconds);
+  case 7:
+    return offsetof(rocksdb_column_family_options_t, enable_blob_direct_write);
   default:
     return sizeof(rocksdb_column_family_options_t);
   }
@@ -1030,6 +1037,10 @@ rocksdb__on_open(uv_work_t *handle) {
     &req->options, 8
   );
 
+  options.allow_concurrent_memtable_write = rocksdb__option<&rocksdb_options_t::allow_concurrent_memtable_write, bool>(
+    &req->options, 10
+  );
+
   auto read_only = rocksdb__option<&rocksdb_options_t::read_only, bool>(
     &req->options, 0
   );
@@ -1248,6 +1259,14 @@ rocksdb__on_open(uv_work_t *handle) {
 
     options.periodic_compaction_seconds = rocksdb__option<&rocksdb_column_family_options_t::periodic_compaction_seconds, uint64_t>(
       &column_family.options, 7
+    );
+
+    options.enable_blob_direct_write = rocksdb__option<&rocksdb_column_family_options_t::enable_blob_direct_write, bool>(
+      &column_family.options, 8
+    );
+
+    options.blob_direct_write_partitions = rocksdb__option<&rocksdb_column_family_options_t::blob_direct_write_partitions, uint32_t>(
+      &column_family.options, 8
     );
 
     options.table_factory = std::shared_ptr<TableFactory>(NewBlockBasedTableFactory(table_options));

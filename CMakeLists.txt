@@ -25,7 +25,7 @@ set(ARTIFACT_SUFFIX _facebook) # Ensure that upstream RocksDB targets don't clas
 fetch_package("github:libuv/libuv@1.51.0")
 
 fetch_package(
-  "github:facebook/rocksdb@10.5.1"
+  "github:facebook/rocksdb@11.13.2"
   SOURCE_DIR rocksdb_dir
   PATCHES
     patches/01-android-arm-time.patch
