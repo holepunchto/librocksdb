@@ -1,5 +1,6 @@
 list(APPEND tests
   approximate-size
+  blob-direct-write
   block-cache
   column-family-property-get
   column-family-write-buffer-size
