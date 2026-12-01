@@ -224,7 +224,7 @@ static const rocksdb_iterator_options_t rocksdb__default_iterator_options = {
 };
 
 static const rocksdb_read_options_t rocksdb__default_read_options = {
-  .version = 0,
+  .version = 1,
   .snapshot = nullptr,
   .async_io = false,
   .fill_cache = true,
