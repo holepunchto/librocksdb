@@ -3,7 +3,7 @@
 #include <string.h>
 #include <uv.h>
 
-#include "../include/rocksdb.h"
+#include <rocksdb.h>
 
 #define ops (100000)
 

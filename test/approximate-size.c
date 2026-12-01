@@ -2,7 +2,7 @@
 #include <stdbool.h>
 #include <uv.h>
 
-#include "../include/rocksdb.h"
+#include <rocksdb.h>
 
 static uv_loop_t *loop;
 

@@ -9,6 +9,20 @@ extern "C" {
 #include <stdint.h>
 #include <uv.h>
 
+#if defined(_WIN32)
+#if defined(ROCKSDB_BUILDING)
+#define ROCKSDB_EXPORT __declspec(dllexport)
+#elif defined(ROCKSDB_SHARED)
+#define ROCKSDB_EXPORT __declspec(dllimport)
+#else
+#define ROCKSDB_EXPORT
+#endif
+#elif defined(__GNUC__)
+#define ROCKSDB_EXPORT __attribute__((visibility("default")))
+#else
+#define ROCKSDB_EXPORT
+#endif
+
 typedef struct rocksdb_options_s rocksdb_options_t;
 typedef struct rocksdb_lru_cache_options_s rocksdb_lru_cache_options_t;
 typedef struct rocksdb_hyper_clock_cache_options_s rocksdb_hyper_clock_cache_options_t;
@@ -796,163 +810,163 @@ struct rocksdb_s {
   rocksdb_close_t *close;
 };
 
-void
+ROCKSDB_EXPORT void
 rocksdb_options_init(rocksdb_options_t *options, int version);
 
-void
+ROCKSDB_EXPORT void
 rocksdb_column_family_options_init(rocksdb_column_family_options_t *options, int version);
 
-void
+ROCKSDB_EXPORT void
 rocksdb_read_options_init(rocksdb_read_options_t *options, int version);
 
-void
+ROCKSDB_EXPORT void
 rocksdb_write_options_init(rocksdb_write_options_t *options, int version);
 
-void
+ROCKSDB_EXPORT void
 rocksdb_iterator_options_init(rocksdb_iterator_options_t *options, int version);
 
-void
+ROCKSDB_EXPORT void
 rocksdb_flush_options_init(rocksdb_flush_options_t *options, int version);
 
-void
+ROCKSDB_EXPORT void
 rocksdb_compact_range_options_init(rocksdb_compact_range_options_t *options, int version);
 
-void
+ROCKSDB_EXPORT void
 rocksdb_approximate_size_options_init(rocksdb_approximate_size_options_t *options, int version);
 
-void
+ROCKSDB_EXPORT void
 rocksdb_bloom_filter_options_init(rocksdb_bloom_filter_options_t *options, int version);
 
-void
+ROCKSDB_EXPORT void
 rocksdb_ribbon_filter_options_init(rocksdb_ribbon_filter_options_t *options, int version);
 
-void
+ROCKSDB_EXPORT void
 rocksdb_lru_cache_options_init(rocksdb_lru_cache_options_t *options, int version);
 
-void
+ROCKSDB_EXPORT void
 rocksdb_hyper_clock_cache_options_init(rocksdb_hyper_clock_cache_options_t *options, int version);
 
-int
+ROCKSDB_EXPORT int
 rocksdb_open(uv_loop_t *loop, rocksdb_t *db, rocksdb_open_t *req, const char *path, const rocksdb_options_t *options, const rocksdb_column_family_descriptor_t column_families[], rocksdb_column_family_t *handles[], size_t len, rocksdb_idle_cb idle, rocksdb_open_cb cb);
 
-void
+ROCKSDB_EXPORT void
 rocksdb_open_cleanup(rocksdb_open_t *req);
 
-int
+ROCKSDB_EXPORT int
 rocksdb_close(rocksdb_t *db, rocksdb_close_t *req, rocksdb_idle_cb idle, rocksdb_close_cb cb);
 
-void
+ROCKSDB_EXPORT void
 rocksdb_close_cleanup(rocksdb_close_t *req);
 
-int
+ROCKSDB_EXPORT int
 rocksdb_suspend(rocksdb_t *db, rocksdb_suspend_t *req, rocksdb_suspend_cb cb);
 
-void
+ROCKSDB_EXPORT void
 rocksdb_suspend_cleanup(rocksdb_suspend_t *req);
 
-int
+ROCKSDB_EXPORT int
 rocksdb_resume(rocksdb_t *db, rocksdb_resume_t *req, rocksdb_resume_cb cb);
 
-void
+ROCKSDB_EXPORT void
 rocksdb_resume_cleanup(rocksdb_resume_t *req);
 
-int
+ROCKSDB_EXPORT int
 rocksdb_stats_level_get(rocksdb_t *db, rocksdb_stats_level_t *level);
 
-int
+ROCKSDB_EXPORT int
 rocksdb_stats_level_set(rocksdb_t *db, rocksdb_stats_level_t level);
 
-int
+ROCKSDB_EXPORT int
 rocksdb_property_get(rocksdb_t *db, const char *name, rocksdb_slice_t *value);
 
-rocksdb_column_family_descriptor_t
+ROCKSDB_EXPORT rocksdb_column_family_descriptor_t
 rocksdb_column_family_descriptor(const char *name, const rocksdb_column_family_options_t *options);
 
-rocksdb_column_family_t *
+ROCKSDB_EXPORT rocksdb_column_family_t *
 rocksdb_column_family_default(rocksdb_t *db);
 
-int
+ROCKSDB_EXPORT int
 rocksdb_column_family_destroy(rocksdb_t *db, rocksdb_column_family_t *column_family);
 
-int
+ROCKSDB_EXPORT int
 rocksdb_column_family_property_get(rocksdb_t *db, rocksdb_column_family_t *column_family, const char *name, rocksdb_slice_t *value);
 
-rocksdb_slice_t
+ROCKSDB_EXPORT rocksdb_slice_t
 rocksdb_slice_init(const char *data, size_t len);
 
-void
+ROCKSDB_EXPORT void
 rocksdb_slice_destroy(rocksdb_slice_t *slice);
 
-rocksdb_slice_t
+ROCKSDB_EXPORT rocksdb_slice_t
 rocksdb_slice_empty(void);
 
-int
+ROCKSDB_EXPORT int
 rocksdb_iterator_open(rocksdb_t *db, rocksdb_iterator_t *req, rocksdb_column_family_t *column_family, rocksdb_range_t range, const rocksdb_iterator_options_t *options, rocksdb_iterator_cb cb);
 
-int
+ROCKSDB_EXPORT int
 rocksdb_iterator_close(rocksdb_iterator_t *req, rocksdb_iterator_cb cb);
 
-int
+ROCKSDB_EXPORT int
 rocksdb_iterator_refresh(rocksdb_iterator_t *req, rocksdb_range_t range, const rocksdb_iterator_options_t *options, rocksdb_iterator_cb cb);
 
-int
+ROCKSDB_EXPORT int
 rocksdb_iterator_read(rocksdb_iterator_t *req, rocksdb_slice_t *keys, rocksdb_slice_t *values, size_t capacity, rocksdb_iterator_cb cb);
 
-void
+ROCKSDB_EXPORT void
 rocksdb_iterator_cleanup(rocksdb_iterator_t *req);
 
-int
+ROCKSDB_EXPORT int
 rocksdb_read(rocksdb_t *db, rocksdb_read_batch_t *req, rocksdb_read_t *reads, size_t len, const rocksdb_read_options_t *options, rocksdb_read_batch_cb cb);
 
-void
+ROCKSDB_EXPORT void
 rocksdb_read_cleanup(rocksdb_read_batch_t *req);
 
-int
+ROCKSDB_EXPORT int
 rocksdb_write(rocksdb_t *db, rocksdb_write_batch_t *req, rocksdb_write_t *writes, size_t len, const rocksdb_write_options_t *options, rocksdb_write_batch_cb cb);
 
-void
+ROCKSDB_EXPORT void
 rocksdb_write_cleanup(rocksdb_write_batch_t *req);
 
-int
+ROCKSDB_EXPORT int
 rocksdb_flush(rocksdb_t *db, rocksdb_flush_t *req, rocksdb_column_family_t *column_family, const rocksdb_flush_options_t *options, rocksdb_flush_cb cb);
 
-void
+ROCKSDB_EXPORT void
 rocksdb_flush_cleanup(rocksdb_flush_t *req);
 
-int
+ROCKSDB_EXPORT int
 rocksdb_compact(rocksdb_t *db, rocksdb_compact_t *req, rocksdb_column_family_t *column_family, const rocksdb_compact_range_options_t *options, rocksdb_compact_cb cb);
 
-void
+ROCKSDB_EXPORT void
 rocksdb_compact_cleanup(rocksdb_compact_t *req);
 
-int
+ROCKSDB_EXPORT int
 rocksdb_compact_range(rocksdb_t *db, rocksdb_compact_range_t *req, rocksdb_column_family_t *column_family, rocksdb_slice_t start, rocksdb_slice_t end, const rocksdb_compact_range_options_t *options, rocksdb_compact_range_cb cb);
 
-void
+ROCKSDB_EXPORT void
 rocksdb_compact_range_cleanup(rocksdb_compact_range_t *req);
 
-int
+ROCKSDB_EXPORT int
 rocksdb_approximate_size(rocksdb_t *db, rocksdb_approximate_size_t *req, rocksdb_column_family_t *column_family, rocksdb_slice_t start, rocksdb_slice_t end, const rocksdb_approximate_size_options_t *options, rocksdb_approximate_size_cb cb);
 
-void
+ROCKSDB_EXPORT void
 rocksdb_approximate_size_cleanup(rocksdb_approximate_size_t *req);
 
-int
+ROCKSDB_EXPORT int
 rocksdb_current_wal_file(rocksdb_t *db, rocksdb_current_wal_file_t *req, rocksdb_current_wal_file_cb cb);
 
-void
+ROCKSDB_EXPORT void
 rocksdb_current_wal_file_cleanup(rocksdb_current_wal_file_t *req);
 
-int
+ROCKSDB_EXPORT int
 rocksdb_flush_wal(rocksdb_t *db, rocksdb_flush_wal_t *req, bool sync, rocksdb_flush_wal_cb cb);
 
-void
+ROCKSDB_EXPORT void
 rocksdb_flush_wal_cleanup(rocksdb_flush_wal_t *req);
 
-int
+ROCKSDB_EXPORT int
 rocksdb_snapshot_create(rocksdb_t *db, rocksdb_snapshot_t *snapshot);
 
-void
+ROCKSDB_EXPORT void
 rocksdb_snapshot_destroy(rocksdb_snapshot_t *snapshot);
 
 #ifdef __cplusplus

@@ -3,7 +3,7 @@
 #include <string.h>
 #include <uv.h>
 
-#include "../include/rocksdb.h"
+#include <rocksdb.h>
 
 static void
 on_current_wal_file(rocksdb_current_wal_file_t *req, int status) {

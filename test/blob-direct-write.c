@@ -3,7 +3,7 @@
 #include <string.h>
 #include <uv.h>
 
-#include "../include/rocksdb.h"
+#include <rocksdb.h>
 
 #define PATH "test/fixtures/blob-direct-write.db"
 

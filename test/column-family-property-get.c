@@ -5,7 +5,7 @@
 #include <string.h>
 #include <uv.h>
 
-#include "../include/rocksdb.h"
+#include <rocksdb.h>
 
 static uint64_t
 to_number(rocksdb_slice_t slice) {

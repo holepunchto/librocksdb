@@ -6,15 +6,9 @@ list(APPEND benches
 foreach(bench IN LISTS benches)
   add_executable(${bench} ${bench}.c)
 
-  set_target_properties(
-    ${bench}
-    PROPERTIES
-    OUTPUT_NAME ${bench}
-  )
-
   target_link_libraries(
     ${bench}
     PRIVATE
-      rocksdb_static
+      rocksdb::static
   )
 endforeach()
