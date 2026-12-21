@@ -296,6 +296,13 @@ struct rocksdb_column_family_options_s {
   uint64_t periodic_compaction_seconds;
 
   /**
+   * Files above the bottommost level whose keys are all older than this are
+   * compacted downwards, in seconds. Zero disables it, `UINT64_MAX - 1` lets
+   * RocksDB pick, which is 30 days.
+   */
+  uint64_t ttl;
+
+  /**
    * Values of at least `min_blob_size` are written to blob files as they are
    * written, rather than when the memtable is flushed. Requires
    * `enable_blob_files` and disabling `allow_concurrent_memtable_write`.

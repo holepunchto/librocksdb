@@ -210,6 +210,7 @@ static const rocksdb_column_family_options_t rocksdb__default_column_family_opti
   .blob_garbage_collection_force_threshold = 1.0,
   .write_buffer_size = 64 * 1024 * 1024,
   .periodic_compaction_seconds = 0,
+  .ttl = UINT64_MAX - 1,
   .enable_blob_direct_write = false,
   .blob_direct_write_partitions = 1,
 };
@@ -970,6 +971,8 @@ rocksdb__on_open(uv_work_t *handle) {
     options.write_buffer_size = column_family.options.write_buffer_size;
 
     options.periodic_compaction_seconds = column_family.options.periodic_compaction_seconds;
+
+    options.ttl = column_family.options.ttl;
 
     options.enable_blob_direct_write = column_family.options.enable_blob_direct_write;
 
