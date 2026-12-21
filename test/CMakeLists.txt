@@ -20,6 +20,7 @@ add_test_executables(
   periodic-compaction.c
   property-get.c
   read-only-wal-filter.c
+  ttl.c
   write-flush.c
   write-read.c
   write-read-snapshot.c
