@@ -18,6 +18,7 @@
 #include <uv.h>
 
 #include "../include/rocksdb.h"
+#include "error.h"
 #include "fs.h"
 
 #if defined(__APPLE__)
@@ -1070,7 +1071,7 @@ rocksdb__on_open(uv_work_t *handle) {
     db->handle = nullptr;
     db->lock = -1;
 
-    req->error = strdup(status.getState());
+    req->error = rocksdb__error(status);
     req->status = rocksdb__status(status);
 
     if (lock >= 0) {
@@ -1152,7 +1153,7 @@ rocksdb__on_close(uv_work_t *handle) {
   auto status = db->Close();
 
   if (status.IsAborted()) { // Snaphots are still held
-    req->error = strdup(status.getState());
+    req->error = rocksdb__error(status);
     req->status = rocksdb__status(status);
   } else {
     req->error = nullptr;
@@ -1258,7 +1259,7 @@ rocksdb__on_suspend(uv_work_t *handle) {
     req->error = nullptr;
     req->status = 0;
   } else {
-    req->error = strdup(status.getState());
+    req->error = rocksdb__error(status);
     req->status = rocksdb__status(status);
   }
 }
@@ -1377,13 +1378,13 @@ rocksdb__on_resume(uv_work_t *handle) {
 
       if (lock >= 0) rocksdb__unlock(lock);
 
-      req->error = strdup(status.getState());
+      req->error = rocksdb__error(status);
       req->status = rocksdb__status(status);
     }
   } else {
     if (lock >= 0) rocksdb__unlock(lock);
 
-    req->error = strdup(status.getState());
+    req->error = rocksdb__error(status);
     req->status = rocksdb__status(status);
   }
 }
@@ -1764,7 +1765,7 @@ rocksdb__on_iterator_open(uv_work_t *handle) {
     req->error = nullptr;
     req->status = 0;
   } else {
-    req->error = strdup(status.getState());
+    req->error = rocksdb__error(status);
     req->status = rocksdb__status(status);
   }
 }
@@ -1882,7 +1883,7 @@ rocksdb__on_iterator_refresh(uv_work_t *handle) {
     req->error = nullptr;
     req->status = 0;
   } else {
-    req->error = strdup(status.getState());
+    req->error = rocksdb__error(status);
     req->status = rocksdb__status(status);
   }
 }
@@ -1939,7 +1940,7 @@ rocksdb__on_iterator_read(uv_work_t *handle) {
     req->error = nullptr;
     req->status = 0;
   } else {
-    req->error = strdup(status.getState());
+    req->error = rocksdb__error(status);
     req->status = rocksdb__status(status);
   }
 }
@@ -2047,7 +2048,7 @@ rocksdb__on_read(uv_work_t *handle) {
         req->errors[i] = nullptr;
         req->statuses[i] = 0;
       } else {
-        req->errors[i] = strdup(status.getState());
+        req->errors[i] = rocksdb__error(status);
         req->statuses[i] = rocksdb__status(status);
         continue;
       }
@@ -2154,7 +2155,7 @@ rocksdb__on_write(uv_work_t *handle) {
       req->error = nullptr;
       req->status = 0;
     } else {
-      req->error = strdup(status.getState());
+      req->error = rocksdb__error(status);
       req->status = rocksdb__status(status);
     }
   }
@@ -2223,7 +2224,7 @@ rocksdb__on_flush(uv_work_t *handle) {
     req->error = nullptr;
     req->status = 0;
   } else {
-    req->error = strdup(status.getState());
+    req->error = rocksdb__error(status);
     req->status = rocksdb__status(status);
   }
 }
@@ -2303,7 +2304,7 @@ rocksdb__on_compact(uv_work_t *handle) {
     req->error = nullptr;
     req->status = 0;
   } else {
-    req->error = strdup(status.getState());
+    req->error = rocksdb__error(status);
     req->status = rocksdb__status(status);
   }
 }
@@ -2390,7 +2391,7 @@ rocksdb__on_compact_range(uv_work_t *handle) {
     req->error = nullptr;
     req->status = 0;
   } else {
-    req->error = strdup(status.getState());
+    req->error = rocksdb__error(status);
     req->status = rocksdb__status(status);
   }
 }
@@ -2476,7 +2477,7 @@ rocksdb__on_approximate_size(uv_work_t *handle) {
     req->status = 0;
     req->result = result;
   } else {
-    req->error = strdup(status.getState());
+    req->error = rocksdb__error(status);
     req->status = rocksdb__status(status);
     req->result = 0;
   }
@@ -2557,7 +2558,7 @@ rocksdb__on_current_wal_file(uv_work_t *handle) {
     req->error = nullptr;
     req->status = 0;
   } else {
-    req->error = strdup(status.getState());
+    req->error = rocksdb__error(status);
     req->status = rocksdb__status(status);
   }
 }
@@ -2615,7 +2616,7 @@ rocksdb__on_flush_wal(uv_work_t *handle) {
     req->error = nullptr;
     req->status = 0;
   } else {
-    req->error = strdup(status.getState());
+    req->error = rocksdb__error(status);
     req->status = rocksdb__status(status);
   }
 }
