@@ -47,6 +47,7 @@ add_library_targets(
   FEATURES
     c_std_99
   SOURCES
+    src/error.h
     src/fs.h
     src/lock/apple.h
     src/lock/linux.h

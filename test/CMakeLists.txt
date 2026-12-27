@@ -20,6 +20,7 @@ add_test_executables(
   periodic-compaction.c
   property-get.c
   read-only-wal-filter.c
+  status-null-state.cc
   ttl.c
   write-flush.c
   write-read.c
@@ -28,6 +29,19 @@ add_test_executables(
   write-sync.c
   LINK
     rocksdb::<TYPE>
+)
+
+target_compile_features(
+  status-null-state
+  PRIVATE
+    cxx_std_20
+)
+
+target_include_directories(
+  status-null-state
+  PRIVATE
+    ${rocksdb_dir}
+    ${rocksdb_dir}/include
 )
 
 set(BENCH OFF CACHE BOOL "Build the benchmarks")
